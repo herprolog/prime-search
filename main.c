@@ -31,9 +31,10 @@ int main(void) {
     for (uint64_t j = 0; j < rootLimit; j++) {
       if (!isPrime[j]) {
 	uint64_t num = (j << 1) + 3;
-	uint64_t suq = num ^ 2;
+	uint64_t suq = num * num;
 	uint64_t tar = ((((segStart << 1) + 3 + num - 1) / num) * num);
 	if (tar < suq) tar = suq;
+	tar = (tar - 3) >> 1;
 	for (; tar < SIZE; tar += num) {
 	  segIsPrime[tar] = 1;
 	}
@@ -46,7 +47,7 @@ int main(void) {
       }
     }
     counts[i] = segCount;
-    maxs[i] = segMax;
+    maxs[i] = segMax + segStart;
   }
   uint64_t count = 0;
   uint64_t max = 0;
