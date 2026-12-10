@@ -9,7 +9,9 @@
 #include <string.h>
 #include <time.h>
 
+#ifndef SEARCH_LIMIT
 #define SEARCH_LIMIT 100000000000000ULL
+#endif
 #define TIME_LIMIT_SECONDS 60.0
 #define STOP_AFTER_SECONDS 59.0
 #define SEGMENT_ODDS (1U << 20)
