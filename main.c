@@ -4,12 +4,12 @@
 #include <inttypes.h>
 #include <stdlib.h>
 
-#define LIMIT 5000000ULL
+#define LIMIT 5000ULL
 #define SIZE 1000ULL
 
 int main(void) {
   uint64_t rootLimit = sqrt(LIMIT);
-  uint8_t *isPrime = calloc(LIMIT, 8);
+  uint8_t *isPrime = calloc(rootLimit, 8);
   for (uint64_t i = 0; i < rootLimit; i++) {
     if (!isPrime[i]) {
       uint64_t num = (i << 1) + 3;
@@ -21,8 +21,9 @@ int main(void) {
   uint64_t seg = LIMIT / SIZE;
   uint64_t *counts = malloc(sizeof(uint64_t) * seg);
   uint64_t *maxs = malloc(sizeof(uint64_t) * seg);
-  #pragma pmp parallel for
-  for (uint8_t i = 0; i < seg; i++) {
+  #pragma omp parallel for
+  for (uint64_t i = 0; i < seg; i++) {
+    uint8_t *segIsPrime = calloc(SIZE, 8);
     uint64_t segCount = 0;
     uint64_t segMax = 0;
     uint64_t segStart = i * SIZE;
@@ -30,9 +31,10 @@ int main(void) {
     for (uint64_t j = 0; j < rootLimit; j++) {
       if (!isPrime[j]) {
 	uint64_t num = (j << 1) + 3;
-	uint64_t tar = ((segStart + num - 1) / num) * num;
+	uint64_t tar = ((((((segStart << 1) + 3 + num - 1) / num) * num)
+			- 3) >> 1)- segStart;
 	for (; tar < segEnd; tar += num) {
-	  isPrime[tar] = 1;
+	  segIsPrime[tar] = 1;
 	}
       }
     }
@@ -47,11 +49,13 @@ int main(void) {
   }
   uint64_t count = 0;
   uint64_t max = 0;
-  for (uint8_t i = 0; i < seg; i++) {
+  for (uint64_t i = 0; i < seg; i++) {
     if (count < counts[i]) count = counts[i];
     if (max < maxs[i]) max = maxs[i];
   }
-  printf("%ld %ld\n", count, max);
+  printf("%ld %ld\n", count, (max << 1) + 1);
   free(isPrime);
+  free(counts);
+  free(maxs);
   return 0;
 }
