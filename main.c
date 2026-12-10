@@ -31,15 +31,16 @@ int main(void) {
     for (uint64_t j = 0; j < rootLimit; j++) {
       if (!isPrime[j]) {
 	uint64_t num = (j << 1) + 3;
-	uint64_t tar = ((((((segStart << 1) + 3 + num - 1) / num) * num)
-			- 3) >> 1)- segStart;
-	for (; tar < segEnd; tar += num) {
+	uint64_t suq = num ^ 2;
+	uint64_t tar = ((((segStart << 1) + 3 + num - 1) / num) * num);
+	if (tar < suq) tar = suq;
+	for (; tar < SIZE; tar += num) {
 	  segIsPrime[tar] = 1;
 	}
       }
     }
-    for (uint64_t j = segStart; j < segEnd; j++) {
-      if (!isPrime[j]) {
+    for (uint64_t j = 0; j < SIZE; j++) {
+      if (!segIsPrime[j]) {
 	segCount++;
 	segMax = j;
       }
@@ -50,10 +51,10 @@ int main(void) {
   uint64_t count = 0;
   uint64_t max = 0;
   for (uint64_t i = 0; i < seg; i++) {
-    if (count < counts[i]) count = counts[i];
+    count += counts[i];
     if (max < maxs[i]) max = maxs[i];
   }
-  printf("%ld %ld\n", count, (max << 1) + 1);
+  printf("%ld %ld\n", count, (max << 1) + 3);
   free(isPrime);
   free(counts);
   free(maxs);
