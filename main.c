@@ -1,6 +1,5 @@
 #define _POSIX_C_SOURCE 200809L
 
-#include <errno.h>
 #include <inttypes.h>
 #include <math.h>
 #include <omp.h>
@@ -234,13 +233,13 @@ int main(void)
     printf("\n===== 結果 =====\n");
     printf("最大の素数: %" PRIu64 "\n", last_prime);
     printf("小さい方から: %" PRIu64 " 番目\n", prime_count);
-    printf("探索済み上限: %" PRIu64 "\n",
-           next_segment == 0
-               ? 2ULL
-               : (3ULL + next_segment * segment_span - 2ULL
-                  < SEARCH_LIMIT
-                    ? 3ULL + next_segment * segment_span - 2ULL
-                    : SEARCH_LIMIT));
+    uint64_t processed_upper = next_segment == 0
+        ? 2
+        : 1ULL + next_segment * segment_span;
+    if (processed_upper > SEARCH_LIMIT) {
+        processed_upper = SEARCH_LIMIT;
+    }
+    printf("探索済み上限: %" PRIu64 "\n", processed_upper);
     printf("完了セグメント数: %" PRIu64 "\n", next_segment);
     printf("経過時間: %.3f 秒（制限 %.1f 秒）\n",
            elapsed, TIME_LIMIT_SECONDS);
