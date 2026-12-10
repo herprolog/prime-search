@@ -67,7 +67,14 @@ CPUの物理コア数・論理CPU数・メモリ帯域・同居プロセスの�
 
 ## 正しさの確認
 
-探索上限を一時的に `1000000000ULL` に変更して実行すると、次の結果になることを確認できます。
+小さい探索範囲で正しさを確認する場合は、探索上限をコンパイル時に指定できます。
+
+```sh
+gcc -O3 -march=native -std=c11 -fopenmp -DSEARCH_LIMIT=1000000000ULL -o prime-search-test main.c -lm
+OMP_NUM_THREADS=4 ./prime-search-test
+```
+
+この場合、次の結果になることを確認できます。
 
 - 最大素数: 999999937
 - 順位: 50847534
