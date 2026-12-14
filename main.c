@@ -4,7 +4,7 @@
 #include <inttypes.h>
 #include <stdlib.h>
 
-#define LIMIT 50000000000ULL
+#define LIMIT 500000000000ULL
 #define SIZE 1000000ULL
 
 int main(void) {
@@ -23,7 +23,7 @@ int main(void) {
   uint64_t *maxs = malloc(sizeof(uint64_t) * seg);
   #pragma omp parallel for
   for (uint64_t i = 0; i < seg; i++) {
-    uint8_t *segIsPrime = calloc(SIZE, 8);
+    uint8_t *segIsPrime = calloc(SIZE, 1);
     uint64_t segCount = 0;
     uint64_t segMax = 0;
     uint64_t segStart = i * SIZE;
@@ -50,6 +50,7 @@ int main(void) {
     }
     counts[i] = segCount;
     maxs[i] = segMax + segStart;
+    free(segIsPrime);
   }
   uint64_t count = 1;
   uint64_t max = 0;
