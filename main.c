@@ -10,8 +10,8 @@
 int main(void) {
   uint64_t rootLimit = sqrt(LIMIT);
   uint8_t *isPrime = calloc(rootLimit, sizeof(uint8_t));
-  uint8_t *prime = malloc(sizeof(uint8_t) * rootLimit);
-  uint8_t prime_cou = 0;
+  uint64_t *prime = malloc(sizeof(uint8_t) * rootLimit);
+  uint64_t prime_cou = 0;
   for (uint64_t i = 0; i < rootLimit; i++) {
     if (!isPrime[i]) {
       uint64_t num = (i << 1) + 3;
@@ -32,7 +32,7 @@ int main(void) {
     uint64_t segStart = i * SIZE;
     uint64_t segEnd = segStart + SIZE;
     for (uint64_t j = 0; j < prime_cou; j++) {
-      uint8_t num = prime[j];
+      uint64_t num = prime[j];
       uint64_t suq = num * num;
       uint64_t tar = ((((segStart << 1) + 3 + num - 1) / num) * num);
       if (!(tar & 1))
@@ -60,6 +60,7 @@ int main(void) {
     if (max < maxs[i]) max = maxs[i];
   }
   printf("%"PRIu64" %"PRIu64"\n", count, (max << 1) + 3);
+  free(prime);
   free(isPrime);
   free(counts);
   free(maxs);
