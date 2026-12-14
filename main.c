@@ -4,8 +4,8 @@
 #include <inttypes.h>
 #include <stdlib.h>
 
-#define LIMIT 5000ULL
-#define SIZE 1000ULL
+#define LIMIT 50000000000ULL
+#define SIZE 1000000ULL
 
 int main(void) {
   uint64_t rootLimit = sqrt(LIMIT);
@@ -33,10 +33,12 @@ int main(void) {
 	uint64_t num = (j << 1) + 3;
 	uint64_t suq = num * num;
 	uint64_t tar = ((((segStart << 1) + 3 + num - 1) / num) * num);
+	if (!(tar & 1))
+	  tar += num;
 	if (tar < suq) tar = suq;
 	tar = (tar - 3) >> 1;
-	for (; tar < SIZE; tar += num) {
-	  segIsPrime[tar] = 1;
+	for (; tar < segEnd; tar += num) {
+	  segIsPrime[tar - segStart] = 1;
 	}
       }
     }
@@ -49,13 +51,13 @@ int main(void) {
     counts[i] = segCount;
     maxs[i] = segMax + segStart;
   }
-  uint64_t count = 0;
+  uint64_t count = 1;
   uint64_t max = 0;
   for (uint64_t i = 0; i < seg; i++) {
     count += counts[i];
     if (max < maxs[i]) max = maxs[i];
   }
-  printf("%ld %ld\n", count, (max << 1) + 3);
+  printf("%"PRIu64" %"PRIu64"\n", count, (max << 1) + 3);
   free(isPrime);
   free(counts);
   free(maxs);

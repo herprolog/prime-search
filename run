@@ -1,4 +1,4 @@
 #!/bin/zsh
 gcc -O2 -fopenmp main.c -o main
-export OMP_NUM_THREADS=8
+export OMP_NUM_THREADS=100
 time ./main
