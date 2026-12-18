@@ -4,8 +4,9 @@
 #include <inttypes.h>
 #include <stdlib.h>
 
-#define LIMIT 100000000000ULL
+#define LIMIT 64000000000ULL
 #define SIZE 500000ULL
+#define CORE 127
 
 int main(void) {
   uint64_t rootLimit = sqrt(LIMIT);
@@ -21,36 +22,51 @@ int main(void) {
     }
   }
   uint64_t seg = LIMIT / SIZE;
+  uint64_t segRes = (seg & CORE) + 1;
   uint64_t *counts = malloc(sizeof(uint64_t) * seg);
   uint64_t *maxs = malloc(sizeof(uint64_t) * seg);
   #pragma omp parallel for
-  for (uint64_t i = 0; i < seg; i++) {
-    uint8_t *segIsPrime = calloc(SIZE, 1);
-    uint64_t segCount = 0;
-    uint64_t segMax = 0;
-    uint64_t segStart = i * SIZE;
-    uint64_t segEnd = segStart + SIZE;
+  for (uint64_t i = 0; i < CORE; i++) {
+    uint64_t *startNum = malloc(sizeof(uint64_t) * prime_cou);
     for (uint64_t j = 0; j < prime_cou; j++) {
-      uint64_t num = prime[j];
-      uint64_t suq = num * num;
-      uint64_t tar = ((((segStart << 1) + 3 + num - 1) / num) * num);
-      if (!(tar & 1))
-	tar += num;
-      if (tar < suq)
-	tar = suq;
-      tar = (tar - 3) >> 1;
-      for (; tar < segEnd; tar += num)
-        segIsPrime[tar - segStart] = 1;
+      uint64_t threStart = i * CORE * SIZE;
+      uint64_t primeTar = prime[j];
+      startNum[j] = (((threStart << 1) + 3 + primeTar - 1) / primeTar)
+	            * primeTar;
     }
-    for (uint64_t j = 0; j < SIZE; j++) {
-      if (!segIsPrime[j]) {
-	segCount++;
-	segMax = j;
+    for (uint64_t j = 0; j < segRes; j++) {
+      uint64_t base = i * CORE + j;
+      uint8_t *segIsPrime = calloc(SIZE, 1);
+      uint64_t segCount = 0;
+      uint64_t segMax = 0;
+      uint64_t segStart = base * SIZE;
+      uint64_t segEnd = segStart + SIZE;
+      for (uint64_t k = 0; k < prime_cou; k++) {
+	uint64_t num = prime[k];
+	uint64_t suq = num * num;
+	uint64_t tar = startNum[k];
+	startNum[k] += num;
+	if (startNum[k] > SIZE)
+	  startNum[k] -= SIZE;
+	if (!(tar & 1))
+	  tar += num;
+	if (tar < suq)
+	  tar = suq;
+	tar = (tar - 3) >> 1;
+	for (; tar < segEnd; tar += num)
+	  segIsPrime[tar - segStart] = 1;
       }
+      for (uint64_t k = 0; k < SIZE; k++) {
+	if (!segIsPrime[k]) {
+	  segCount++;
+	  segMax = k;
+	}
+      }
+      counts[base] = segCount;
+      maxs[base] = segMax + segStart;
+      free(segIsPrime);
     }
-    counts[i] = segCount;
-    maxs[i] = segMax + segStart;
-    free(segIsPrime);
+    free(startNum);
   }
   uint64_t count = 1;
   uint64_t max = 0;
