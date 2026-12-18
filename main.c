@@ -4,21 +4,20 @@
 #include <inttypes.h>
 #include <stdlib.h>
 
-#define LIMIT 500000000000ULL
-#define SIZE 1000000ULL
+#define LIMIT 1500000000000ULL
+#define SIZE 500000ULL
 
 int main(void) {
   uint64_t rootLimit = sqrt(LIMIT);
   uint8_t *isPrime = calloc(rootLimit, sizeof(uint8_t));
-  uint64_t *prime = malloc(sizeof(uint8_t) * rootLimit);
+  uint64_t *prime = malloc(sizeof(uint64_t) * rootLimit);
   uint64_t prime_cou = 0;
   for (uint64_t i = 0; i < rootLimit; i++) {
     if (!isPrime[i]) {
       uint64_t num = (i << 1) + 3;
       prime[prime_cou++] = num;
-      for (uint64_t j = i + num; j < rootLimit; j += num) {
+      for (uint64_t j = (num * num - 3) >> 1; j < rootLimit; j += num)
 	isPrime[j] = 1;
-      }
     }
   }
   uint64_t seg = LIMIT / SIZE;
