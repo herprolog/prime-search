@@ -22,7 +22,7 @@ int main(void) {
     }
   }
   uint64_t seg = LIMIT / SIZE;
-  uint64_t segRes = (seg & CORE) + 1;
+  uint64_t segRes = (seg >> 7) + 1;
   uint64_t *counts = malloc(sizeof(uint64_t) * seg);
   uint64_t *maxs = malloc(sizeof(uint64_t) * seg);
   #pragma omp parallel for
@@ -45,9 +45,6 @@ int main(void) {
 	uint64_t num = prime[k];
 	uint64_t suq = num * num;
 	uint64_t tar = startNum[k];
-	startNum[k] += num;
-	if (startNum[k] > SIZE)
-	  startNum[k] -= SIZE;
 	if (!(tar & 1))
 	  tar += num;
 	if (tar < suq)
@@ -55,6 +52,7 @@ int main(void) {
 	tar = (tar - 3) >> 1;
 	for (; tar < segEnd; tar += num)
 	  segIsPrime[tar - segStart] = 1;
+	startNum[k] = tar;
       }
       for (uint64_t k = 0; k < SIZE; k++) {
 	if (!segIsPrime[k]) {
