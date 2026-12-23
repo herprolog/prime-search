@@ -21,7 +21,8 @@ int main(void) {
 	isPrime[j] = 1;
     }
   }
-  uint64_t seg = LIMIT / SIZE;
+  uint64_t size = (LIMIT - 1) >> 1;
+  uint64_t seg = (size + SIZE - 1) / SIZE;
   uint64_t segRes = (seg >> 7) + 1;
   uint64_t *counts = malloc(sizeof(uint64_t) * seg);
   uint64_t *maxs = malloc(sizeof(uint64_t) * seg);
@@ -41,6 +42,8 @@ int main(void) {
       uint64_t segMax = 0;
       uint64_t segStart = base * SIZE;
       uint64_t segEnd = segStart + SIZE;
+      if (segEnd > size)
+	segEnd = size;
       for (uint64_t k = 0; k < prime_cou; k++) {
 	uint64_t num = prime[k];
 	uint64_t suq = num * num;
@@ -54,7 +57,7 @@ int main(void) {
 	  segIsPrime[tar - segStart] = 1;
 	startNum[k] = tar;
       }
-      for (uint64_t k = 0; k < SIZE; k++) {
+      for (uint64_t k = 0; k < segEnd - segStart; k++) {
 	if (!segIsPrime[k]) {
 	  segCount++;
 	  segMax = k;
