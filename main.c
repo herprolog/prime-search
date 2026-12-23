@@ -6,7 +6,7 @@
 
 #define LIMIT 64000000000ULL
 #define SIZE 500000ULL
-#define CORE 127
+#define CORE 128
 
 int main(void) {
   uint64_t rootLimit = sqrt(LIMIT);
@@ -23,20 +23,22 @@ int main(void) {
   }
   uint64_t size = (LIMIT - 1) >> 1;
   uint64_t seg = (size + SIZE - 1) / SIZE;
-  uint64_t segRes = (seg >> 7) + 1;
+  uint64_t segRes = (seg + CORE - 1) / CORE;
   uint64_t *counts = malloc(sizeof(uint64_t) * seg);
   uint64_t *maxs = malloc(sizeof(uint64_t) * seg);
   #pragma omp parallel for
   for (uint64_t i = 0; i < CORE; i++) {
     uint64_t *startNum = malloc(sizeof(uint64_t) * prime_cou);
     for (uint64_t j = 0; j < prime_cou; j++) {
-      uint64_t threStart = i * CORE * SIZE;
+      uint64_t threStart = i * segRes * SIZE;
       uint64_t primeTar = prime[j];
       startNum[j] = (((threStart << 1) + 3 + primeTar - 1) / primeTar)
 	            * primeTar;
     }
     for (uint64_t j = 0; j < segRes; j++) {
-      uint64_t base = i * CORE + j;
+      uint64_t base = i * segRes + j;
+      if (segRes >= seg)
+	break;
       uint8_t *segIsPrime = calloc(SIZE, 1);
       uint64_t segCount = 0;
       uint64_t segMax = 0;
@@ -55,7 +57,7 @@ int main(void) {
 	tar = (tar - 3) >> 1;
 	for (; tar < segEnd; tar += num)
 	  segIsPrime[tar - segStart] = 1;
-	startNum[k] = tar;
+	startNum[k] = (tar << 1) + 3;
       }
       for (uint64_t k = 0; k < segEnd - segStart; k++) {
 	if (!segIsPrime[k]) {
