@@ -16,7 +16,7 @@ int main(void) {
   uint8_t set[] = {1, 3, 2, 1, 2, 1, 2, 3};
   prime[0] = 3;
   prime[1] = 5;
-  for (uint64_t i = 2; i < rootLimit; i += set[i]) {
+  for (uint64_t i = 2; i < rootLimit; i += set[i & 7]) {
     if (!isPrime[i]) {
       uint64_t num = (i << 1) + 3;
       prime[prime_cou++] = num;
