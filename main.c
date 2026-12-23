@@ -4,7 +4,7 @@
 #include <inttypes.h>
 #include <stdlib.h>
 
-#define LIMIT 64000000000ULL
+#define LIMIT 3200000000000ULL
 #define SIZE 500000ULL
 #define CORE 128
 
@@ -12,8 +12,11 @@ int main(void) {
   uint64_t rootLimit = sqrt(LIMIT);
   uint8_t *isPrime = calloc(rootLimit, sizeof(uint8_t));
   uint64_t *prime = malloc(sizeof(uint64_t) * rootLimit);
-  uint64_t prime_cou = 0;
-  for (uint64_t i = 0; i < rootLimit; i++) {
+  uint64_t prime_cou = 2;
+  uint8_t set[] = {1, 3, 2, 1, 2, 1, 2, 3};
+  prime[0] = 3;
+  prime[1] = 5;
+  for (uint64_t i = 2; i < rootLimit; i += set[i]) {
     if (!isPrime[i]) {
       uint64_t num = (i << 1) + 3;
       prime[prime_cou++] = num;
@@ -37,7 +40,7 @@ int main(void) {
     }
     for (uint64_t j = 0; j < segRes; j++) {
       uint64_t base = i * segRes + j;
-      if (segRes >= seg)
+      if (base >= seg)
 	break;
       uint8_t *segIsPrime = calloc(SIZE, 1);
       uint64_t segCount = 0;
